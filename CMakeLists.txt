@@ -9,19 +9,25 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic)
 
+add_library(runtime_core STATIC
+    infra/ConfigLoader.cpp
+)
+target_include_directories(runtime_core PUBLIC ${CMAKE_SOURCE_DIR})
+target_include_directories(runtime_core SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party)
+
 add_executable(runtime
     main.cpp
 )
-target_include_directories(runtime PRIVATE ${CMAKE_SOURCE_DIR})
-target_include_directories(runtime SYSTEM PRIVATE ${CMAKE_SOURCE_DIR}/third_party)
+target_link_libraries(runtime PRIVATE runtime_core)
 
 enable_testing()
 
 add_executable(runtime_tests
     tests/main.cpp
     tests/TestRunner.cpp
+    tests/JsonLibraryTests.cpp
+    tests/ConfigLoaderTests.cpp
 )
-target_include_directories(runtime_tests PRIVATE ${CMAKE_SOURCE_DIR})
-target_include_directories(runtime_tests SYSTEM PRIVATE ${CMAKE_SOURCE_DIR}/third_party)
+target_link_libraries(runtime_tests PRIVATE runtime_core)
 
-add_test(NAME runtime_tests COMMAND runtime_tests)
+add_test(NAME runtime_tests COMMAND runtime_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

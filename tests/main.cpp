@@ -1,23 +1,19 @@
+#include "tests/ConfigLoaderTests.hpp"
+#include "tests/JsonLibraryTests.hpp"
 #include "tests/TestRunner.hpp"
 
-#include <nlohmann/json.hpp>
-
+#include <exception>
 #include <string>
-
-void testJsonLibraryIsAvailable(TestRunner& runner) {
-    nlohmann::json message = nlohmann::json::parse(R"({"type": "GAME_END", "matchId": "ch01-m007"})");
-
-    runner.check(message["type"] == "GAME_END", "La bibliotheque JSON lit un message");
-
-    std::string line = message.dump();
-    bool hasNoNewLine = line.find('\n') == std::string::npos;
-    runner.check(hasNoNewLine, "Un message JSON s'ecrit sur une seule ligne");
-}
 
 int main() {
     TestRunner runner;
 
-    testJsonLibraryIsAvailable(runner);
+    try {
+        runJsonLibraryTests(runner);
+        runConfigLoaderTests(runner);
+    } catch (const std::exception& error) {
+        runner.check(false, std::string("Erreur inattendue pendant les tests : ") + error.what());
+    }
 
     return runner.finish();
 }

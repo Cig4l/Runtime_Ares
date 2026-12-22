@@ -1,0 +1,21 @@
+{
+  "fifos": {
+    "leagueToRuntime": "/tmp/ares/league-to-runtime.fifo",
+    "engineToRuntime": "/tmp/ares/engine-to-runtime.fifo",
+    "runtimeToEngine": "/tmp/ares/runtime-to-engine.fifo"
+  },
+  "maxMessageBytes": {
+    "engine": 1048576,
+    "league": 65536
+  },
+  "timeouts": {
+    "preparationMs": 5000,
+    "launchedWithoutGameStartMs": 30000
+  },
+  "defaultBotLimits": {
+    "startTimeoutMs": 3000,
+    "turnTimeoutMs": 500,
+    "memoryLimitMib": 128,
+    "maxOutputBytes": 1024
+  }
+}

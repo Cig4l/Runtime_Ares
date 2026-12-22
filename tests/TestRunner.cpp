@@ -4,10 +4,10 @@
 
 void TestRunner::check(bool condition, const std::string& description) {
     if (condition) {
-        passedCount = passedCount + 1;
+        passedCount++;
         std::cout << "[OK]     " << description << std::endl;
     } else {
-        failedCount = failedCount + 1;
+        failedCount++;
         std::cout << "[ECHEC]  " << description << std::endl;
     }
 }
