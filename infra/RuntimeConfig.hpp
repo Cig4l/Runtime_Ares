@@ -21,4 +21,7 @@ struct RuntimeConfig {
     int launchedWithoutGameStartTimeoutMs = 30000;
 
     BotLimits defaultBotLimits;
+
+    std::string logFile = "/tmp/ares/runtime.log";
+    bool printLogToConsole = true;
 };

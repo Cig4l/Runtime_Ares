@@ -26,13 +26,14 @@ RuntimeConfig ConfigLoader::loadFromText(const std::string& jsonText) const {
     }
 
     checkIsObject(root, "la configuration");
-    checkKnownKeys(root, "", {"fifos", "maxMessageBytes", "timeouts", "defaultBotLimits"});
+    checkKnownKeys(root, "", {"fifos", "maxMessageBytes", "timeouts", "defaultBotLimits", "log"});
 
     RuntimeConfig config;
     readFifos(root, config);
     readMaxMessageBytes(root, config);
     readTimeouts(root, config);
     readDefaultBotLimits(root, config);
+    readLog(root, config);
     return config;
 }
 
@@ -94,6 +95,19 @@ void ConfigLoader::readDefaultBotLimits(const nlohmann::json& root, RuntimeConfi
     botLimits.maxOutputBytes = readPositiveInt(limits, "defaultBotLimits", "maxOutputBytes", botLimits.maxOutputBytes);
 }
 
+void ConfigLoader::readLog(const nlohmann::json& root, RuntimeConfig& config) const {
+    if (!root.contains("log")) {
+        return;
+    }
+
+    const nlohmann::json& logSettings = root["log"];
+    checkIsObject(logSettings, "log");
+    checkKnownKeys(logSettings, "log", {"file", "printToConsole"});
+
+    config.logFile = readPath(logSettings, "log", "file", config.logFile);
+    config.printLogToConsole = readBool(logSettings, "log", "printToConsole", config.printLogToConsole);
+}
+
 int ConfigLoader::readPositiveInt(const nlohmann::json& section, const std::string& sectionName,
                                   const std::string& key, int defaultValue) const {
     if (!section.contains(key)) {
@@ -137,6 +151,20 @@ std::string ConfigLoader::readPath(const nlohmann::json& section, const std::str
     }
 
     return path;
+}
+
+bool ConfigLoader::readBool(const nlohmann::json& section, const std::string& sectionName,
+                            const std::string& key, bool defaultValue) const {
+    if (!section.contains(key)) {
+        return defaultValue;
+    }
+
+    const nlohmann::json& value = section[key];
+    if (!value.is_boolean()) {
+        throw std::runtime_error(fullName(sectionName, key) + " doit etre true ou false");
+    }
+
+    return value.get<bool>();
 }
 
 void ConfigLoader::checkIsObject(const nlohmann::json& value, const std::string& name) const {

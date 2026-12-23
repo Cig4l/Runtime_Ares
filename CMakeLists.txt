@@ -11,6 +11,9 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 add_library(runtime_core STATIC
     infra/ConfigLoader.cpp
+    ports/outbounds/Logger.cpp
+    adapter/outbounds/FileLogger.cpp
+    adapter/outbounds/MemoryLogger.cpp
 )
 target_include_directories(runtime_core PUBLIC ${CMAKE_SOURCE_DIR})
 target_include_directories(runtime_core SYSTEM PUBLIC ${CMAKE_SOURCE_DIR}/third_party)
@@ -27,6 +30,7 @@ add_executable(runtime_tests
     tests/TestRunner.cpp
     tests/JsonLibraryTests.cpp
     tests/ConfigLoaderTests.cpp
+    tests/LoggerTests.cpp
 )
 target_link_libraries(runtime_tests PRIVATE runtime_core)
 

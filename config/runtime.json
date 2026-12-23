@@ -17,5 +17,9 @@
     "turnTimeoutMs": 500,
     "memoryLimitMib": 128,
     "maxOutputBytes": 1024
+  },
+  "log": {
+    "file": "/tmp/ares/runtime.log",
+    "printToConsole": true
   }
 }

@@ -21,3 +21,7 @@ int TestRunner::finish() const {
     }
     return 1;
 }
+
+bool contains(const std::string& text, const std::string& part) {
+    return text.find(part) != std::string::npos;
+}

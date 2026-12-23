@@ -16,6 +16,10 @@ void testEmptyConfigKeepsDefaultValues(TestRunner& runner) {
                  "Config vide : delai de preparation par defaut");
     runner.check(config.defaultBotLimits.turnTimeoutMs == 500,
                  "Config vide : delai de tour par defaut");
+    runner.check(config.logFile == "/tmp/ares/runtime.log",
+                 "Config vide : fichier journal par defaut");
+    runner.check(config.printLogToConsole == true,
+                 "Config vide : journal affiche dans la console par defaut");
 }
 
 void testCompleteConfigIsRead(TestRunner& runner) {
@@ -27,7 +31,8 @@ void testCompleteConfigIsRead(TestRunner& runner) {
         },
         "maxMessageBytes": {"engine": 2000, "league": 1000},
         "timeouts": {"preparationMs": 1234, "launchedWithoutGameStartMs": 5678},
-        "defaultBotLimits": {"startTimeoutMs": 10, "turnTimeoutMs": 20, "memoryLimitMib": 30, "maxOutputBytes": 40}
+        "defaultBotLimits": {"startTimeoutMs": 10, "turnTimeoutMs": 20, "memoryLimitMib": 30, "maxOutputBytes": 40},
+        "log": {"file": "/tmp/test/journal.log", "printToConsole": false}
     })";
 
     ConfigLoader loader;
@@ -44,6 +49,8 @@ void testCompleteConfigIsRead(TestRunner& runner) {
     runner.check(config.defaultBotLimits.turnTimeoutMs == 20, "Config complete : delai de tour lu");
     runner.check(config.defaultBotLimits.memoryLimitMib == 30, "Config complete : memoire lue");
     runner.check(config.defaultBotLimits.maxOutputBytes == 40, "Config complete : taille de reponse lue");
+    runner.check(config.logFile == "/tmp/test/journal.log", "Config complete : fichier journal lu");
+    runner.check(config.printLogToConsole == false, "Config complete : affichage console lu");
 }
 
 void testPartialConfigKeepsOtherDefaults(TestRunner& runner) {
@@ -75,10 +82,6 @@ std::string errorWhenLoadingFile(const std::string& path) {
         return error.what();
     }
     return "";
-}
-
-bool contains(const std::string& text, const std::string& part) {
-    return text.find(part) != std::string::npos;
 }
 
 void testBadJsonIsRefused(TestRunner& runner) {
@@ -119,6 +122,17 @@ void testBadPathsAreRefused(TestRunner& runner) {
                  "Config refusee : chemin qui n'est pas du texte");
 }
 
+void testBadLogSettingsAreRefused(TestRunner& runner) {
+    std::string mustBeBoolean = "log.printToConsole doit etre true ou false";
+
+    runner.check(contains(errorWhenLoadingText(R"({"log": {"printToConsole": "oui"}})"), mustBeBoolean),
+                 "Config refusee : du texte a la place de true ou false");
+    runner.check(contains(errorWhenLoadingText(R"({"log": {"printToConsole": 1}})"), mustBeBoolean),
+                 "Config refusee : un nombre a la place de true ou false");
+    runner.check(contains(errorWhenLoadingText(R"({"log": {"file": ""}})"), "log.file ne doit pas etre vide"),
+                 "Config refusee : fichier journal vide");
+}
+
 void testUnknownKeysAreRefused(TestRunner& runner) {
     runner.check(contains(errorWhenLoadingText(R"({"timeouts": {"preparationMS": 800}})"),
                           "cle inconnue : timeouts.preparationMS"),
@@ -142,6 +156,7 @@ void runConfigLoaderTests(TestRunner& runner) {
     testBadJsonIsRefused(runner);
     testBadNumbersAreRefused(runner);
     testBadPathsAreRefused(runner);
+    testBadLogSettingsAreRefused(runner);
     testUnknownKeysAreRefused(runner);
     testConfigFile(runner);
 }

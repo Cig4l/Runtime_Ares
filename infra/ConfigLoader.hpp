@@ -17,11 +17,14 @@ private:
     void readMaxMessageBytes(const nlohmann::json& root, RuntimeConfig& config) const;
     void readTimeouts(const nlohmann::json& root, RuntimeConfig& config) const;
     void readDefaultBotLimits(const nlohmann::json& root, RuntimeConfig& config) const;
+    void readLog(const nlohmann::json& root, RuntimeConfig& config) const;
 
     int readPositiveInt(const nlohmann::json& section, const std::string& sectionName,
                         const std::string& key, int defaultValue) const;
     std::string readPath(const nlohmann::json& section, const std::string& sectionName,
                          const std::string& key, const std::string& defaultValue) const;
+    bool readBool(const nlohmann::json& section, const std::string& sectionName,
+                  const std::string& key, bool defaultValue) const;
 
     void checkIsObject(const nlohmann::json& value, const std::string& name) const;
     void checkKnownKeys(const nlohmann::json& section, const std::string& sectionName,

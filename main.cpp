@@ -1,40 +1,48 @@
+#include "adapter/outbounds/FileLogger.hpp"
 #include "infra/ConfigLoader.hpp"
 #include "infra/RuntimeConfig.hpp"
+#include "ports/outbounds/Logger.hpp"
 
 #include <exception>
 #include <iostream>
 #include <string>
 
-void printConfig(const RuntimeConfig& config) {
-    std::cout << "Configuration du Runtime" << std::endl;
-    std::cout << "  FIFO League -> Runtime : " << config.leagueToRuntimeFifo << std::endl;
-    std::cout << "  FIFO Engine -> Runtime : " << config.engineToRuntimeFifo << std::endl;
-    std::cout << "  FIFO Runtime -> Engine : " << config.runtimeToEngineFifo << std::endl;
-    std::cout << "  Taille max message Engine : " << config.maxEngineMessageBytes << " octets" << std::endl;
-    std::cout << "  Taille max message League : " << config.maxLeagueMessageBytes << " octets" << std::endl;
-    std::cout << "  Delai de preparation : " << config.preparationTimeoutMs << " ms" << std::endl;
-    std::cout << "  Delai bots sans GAME_START : " << config.launchedWithoutGameStartTimeoutMs << " ms" << std::endl;
-    std::cout << "  Limites des bots par defaut :" << std::endl;
-    std::cout << "    demarrage : " << config.defaultBotLimits.startTimeoutMs << " ms" << std::endl;
-    std::cout << "    tour : " << config.defaultBotLimits.turnTimeoutMs << " ms" << std::endl;
-    std::cout << "    memoire : " << config.defaultBotLimits.memoryLimitMib << " Mio" << std::endl;
-    std::cout << "    taille de reponse : " << config.defaultBotLimits.maxOutputBytes << " octets" << std::endl;
+RuntimeConfig loadConfig(int argc, char* argv[]) {
+    if (argc > 1) {
+        ConfigLoader loader;
+        return loader.loadFromFile(argv[1]);
+    }
+    return RuntimeConfig();
+}
+
+void logConfig(Logger& logger, const RuntimeConfig& config) {
+    logger.info("Configuration : FIFO League -> Runtime = " + config.leagueToRuntimeFifo);
+    logger.info("Configuration : FIFO Engine -> Runtime = " + config.engineToRuntimeFifo);
+    logger.info("Configuration : FIFO Runtime -> Engine = " + config.runtimeToEngineFifo);
+    logger.info("Configuration : taille max message Engine = " + std::to_string(config.maxEngineMessageBytes) + " octets");
+    logger.info("Configuration : taille max message League = " + std::to_string(config.maxLeagueMessageBytes) + " octets");
+    logger.info("Configuration : delai de preparation = " + std::to_string(config.preparationTimeoutMs) + " ms");
+    logger.info("Configuration : delai bots sans GAME_START = " +
+                std::to_string(config.launchedWithoutGameStartTimeoutMs) + " ms");
+    logger.info("Configuration : limites des bots par defaut = demarrage " +
+                std::to_string(config.defaultBotLimits.startTimeoutMs) + " ms, tour " +
+                std::to_string(config.defaultBotLimits.turnTimeoutMs) + " ms, memoire " +
+                std::to_string(config.defaultBotLimits.memoryLimitMib) + " Mio, reponse " +
+                std::to_string(config.defaultBotLimits.maxOutputBytes) + " octets");
 }
 
 int main(int argc, char* argv[]) {
-    RuntimeConfig config;
+    try {
+        RuntimeConfig config = loadConfig(argc, argv);
+        FileLogger logger(config.logFile, config.printLogToConsole);
 
-    if (argc > 1) {
-        std::string configPath = argv[1];
-        ConfigLoader loader;
-        try {
-            config = loader.loadFromFile(configPath);
-        } catch (const std::exception& error) {
-            std::cerr << "Erreur de configuration : " << error.what() << std::endl;
-            return 1;
-        }
+        logger.info("Demarrage du Runtime");
+        logConfig(logger, config);
+        logger.info("Arret du Runtime");
+    } catch (const std::exception& error) {
+        std::cerr << "Erreur au demarrage du Runtime : " << error.what() << std::endl;
+        return 1;
     }
 
-    printConfig(config);
     return 0;
 }
