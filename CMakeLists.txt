@@ -11,6 +11,8 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 add_library(runtime_core STATIC
     infra/ConfigLoader.cpp
+    infra/FileDescriptor.cpp
+    infra/Signals.cpp
     ports/outbounds/Logger.cpp
     adapter/outbounds/FileLogger.cpp
     adapter/outbounds/MemoryLogger.cpp
@@ -31,6 +33,7 @@ add_executable(runtime_tests
     tests/JsonLibraryTests.cpp
     tests/ConfigLoaderTests.cpp
     tests/LoggerTests.cpp
+    tests/FileDescriptorTests.cpp
 )
 target_link_libraries(runtime_tests PRIVATE runtime_core)
 

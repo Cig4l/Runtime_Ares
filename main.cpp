@@ -1,6 +1,7 @@
 #include "adapter/outbounds/FileLogger.hpp"
 #include "infra/ConfigLoader.hpp"
 #include "infra/RuntimeConfig.hpp"
+#include "infra/Signals.hpp"
 #include "ports/outbounds/Logger.hpp"
 
 #include <exception>
@@ -32,6 +33,8 @@ void logConfig(Logger& logger, const RuntimeConfig& config) {
 }
 
 int main(int argc, char* argv[]) {
+    ignoreBrokenPipeSignal();
+
     try {
         RuntimeConfig config = loadConfig(argc, argv);
         FileLogger logger(config.logFile, config.printLogToConsole);
