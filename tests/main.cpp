@@ -1,6 +1,7 @@
 #include "tests/ConfigLoaderTests.hpp"
 #include "tests/FileDescriptorTests.hpp"
 #include "tests/JsonLibraryTests.hpp"
+#include "tests/LineBufferTests.hpp"
 #include "tests/LoggerTests.hpp"
 #include "tests/TestRunner.hpp"
 
@@ -15,6 +16,7 @@ int main() {
         runConfigLoaderTests(runner);
         runLoggerTests(runner);
         runFileDescriptorTests(runner);
+        runLineBufferTests(runner);
     } catch (const std::exception& error) {
         runner.check(false, std::string("Erreur inattendue pendant les tests : ") + error.what());
     }
