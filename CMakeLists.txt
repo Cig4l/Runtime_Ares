@@ -11,6 +11,7 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 add_library(runtime_core STATIC
     infra/ConfigLoader.cpp
+    infra/EventLoop.cpp
     infra/FileDescriptor.cpp
     infra/LineBuffer.cpp
     infra/Signals.cpp
@@ -30,13 +31,16 @@ enable_testing()
 
 add_executable(runtime_tests
     tests/main.cpp
+    tests/TestPipe.cpp
     tests/TestRunner.cpp
     tests/JsonLibraryTests.cpp
     tests/ConfigLoaderTests.cpp
     tests/LoggerTests.cpp
     tests/FileDescriptorTests.cpp
     tests/LineBufferTests.cpp
+    tests/EventLoopTests.cpp
 )
 target_link_libraries(runtime_tests PRIVATE runtime_core)
 
 add_test(NAME runtime_tests COMMAND runtime_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(runtime_tests PROPERTIES TIMEOUT 60)

@@ -2,33 +2,16 @@
 
 #include "infra/FileDescriptor.hpp"
 #include "infra/Signals.hpp"
+#include "tests/TestPipe.hpp"
 
 #include <cerrno>
 #include <cstdlib>
 #include <exception>
 #include <fcntl.h>
 #include <filesystem>
-#include <stdexcept>
 #include <string>
 #include <unistd.h>
 #include <utility>
-
-struct TestPipe {
-    int readEnd = -1;
-    int writeEnd = -1;
-};
-
-TestPipe createTestPipe() {
-    int ends[2];
-    if (pipe(ends) != 0) {
-        throw std::runtime_error("impossible de creer un tuyau de test");
-    }
-
-    TestPipe testPipe;
-    testPipe.readEnd = ends[0];
-    testPipe.writeEnd = ends[1];
-    return testPipe;
-}
 
 bool isOpenInSystem(int descriptor) {
     return fcntl(descriptor, F_GETFD) != -1;
